@@ -2,8 +2,6 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class TicketBookingSimulation {
-    private static final Scanner kbd = new Scanner(System.in);
-
     public static void main(String[] args) {
         int[][][] cinemaSeats = new int[4][4][10];
         String[][][] cinemaSeatName = new String[4][4][10];
@@ -49,6 +47,7 @@ public class TicketBookingSimulation {
     } // end of main method
 
     public static int readChoice(String instruction, int min, int max) {
+        Scanner kbd = new Scanner(System.in);
         while (true) {
             System.out.print(instruction);
             String choice = kbd.nextLine().trim();
@@ -84,6 +83,7 @@ public class TicketBookingSimulation {
     } // end of scheduleMovie method
 
     public static void reserveMovieTicket(int movieChoice, int scheduleChoice, int[][][] cinemaSeats, String[][][] cinemaSeatName) {
+        Scanner kbd = new Scanner(System.in);
         int availableSeats = checkAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, false);
         if (availableSeats == 0) {
             System.out.println("[Notice]: This showtime is fully booked.");
@@ -197,8 +197,9 @@ public class TicketBookingSimulation {
         }
         System.out.println("[Notice]: Payment cancelled. Reserved seats are now vacant again.");
     } // end of cancelReservations method
-    
+
     public static void cancelMovieTicket(int movieChoice, int scheduleChoice, int[][][] cinemaSeats, String[][][] cinemaSeatName) {
+        Scanner kbd = new Scanner(System.in);
         System.out.print("Enter reservation name to cancel: ");
         String cancelName = kbd.nextLine().trim();
         int cancelledSeats = 0;
