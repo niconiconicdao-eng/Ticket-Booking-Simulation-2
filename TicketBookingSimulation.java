@@ -1,19 +1,11 @@
-import java.awt.*;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class TicketBookingSimulation {
-    public static void main(String[] args) {
-        Scanner kbd = new Scanner(System.in);
-        int[][][] cinemaSeats = new int[4][4][10];
-        for (int movie = 0; movie < cinemaSeats.length; movie++) {
-            for (int schedule = 0; schedule < cinemaSeats[movie].length; schedule++) {
-                for (int seats = 0; seats < cinemaSeats[movie][schedule].length; seats++) {
-                    cinemaSeats[movie][schedule][seats] = 0;
-                }
-            }
-        }
+    private static final Scanner kbd = new Scanner(System.in);
 
+    public static void main(String[] args) {
+        int[][][] cinemaSeats = new int[4][4][10];
         String[][][] cinemaSeatName = new String[4][4][10];
         for (int movie = 0; movie < cinemaSeatName.length; movie++) {
             for (int schedule = 0; schedule < cinemaSeatName[movie].length; schedule++) {
@@ -36,64 +28,12 @@ public class TicketBookingSimulation {
                     int movieChoice = chooseMovie();
                     int scheduleChoice = scheduleMovie(movieChoice);
                     checkAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, true);
-
-                    System.out.print("Enter reservation name: ");
-                    String reservationName = kbd.nextLine();
-                    int numberOfSeats = readChoice("Enter number of seats to reserve: ", 1, 10);
-                    int availableSeats = checkAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, false);
-                    if (availableSeats == 0) {
-                        System.out.println("[Notice]: This showtime is fully booked.");
-                        break;
-                    }
-
-                    while (numberOfSeats < 1 || numberOfSeats > availableSeats) {
-                        System.out.println("[Notice]: Only " + availableSeats + " seat(s) left.");
-                        System.out.print("Enter number of seats to reserve: ");
-                        numberOfSeats = Integer.parseInt(kbd.nextLine());
-                    }
-
-                    int[] bookedSeats = new int[numberOfSeats];
-                    enterSeats(cinemaSeats, cinemaSeatName, movieChoice, scheduleChoice,
-                            reservationName, numberOfSeats, bookedSeats);
-
-                    boolean isPaid = getPrice(movieChoice, scheduleChoice, reservationName, numberOfSeats, bookedSeats);
-                    if (!isPaid) {
-                        // Rollback: make the reserved seats vacant again
-                        for (int i = 0; i < bookedSeats.length; i++) {
-                            int seatIdx = bookedSeats[i] - 1;
-                            cinemaSeats[movieChoice][scheduleChoice][seatIdx] = 0;
-                            cinemaSeatName[movieChoice][scheduleChoice][seatIdx] = "VACANT";
-                        } System.out.println("[Notice]: Payment cancelled. Reserved seats are now vacant again."); }
+                    reserveMovieTicket(movieChoice, scheduleChoice, cinemaSeats, cinemaSeatName);
                     break;
                 case 2: // Cancel Movie Ticket
                     movieChoice = chooseMovie();
                     scheduleChoice = scheduleMovie(movieChoice);
-
-                    System.out.print("Enter reservation name to cancel: ");
-                    String cancelName = kbd.nextLine();
-
-                    int cancelledSeats = 0;
-                    int[] schedulePrice = {450, 450, 950, 1500};
-
-                    for (int i = 0; i < 10; i++) {
-                        if (cinemaSeats[movieChoice][scheduleChoice][i] != 0
-                                &&
-                                cinemaSeatName[movieChoice][scheduleChoice][i].equalsIgnoreCase(cancelName))
-                        {
-                            cinemaSeats[movieChoice][scheduleChoice][i] = 0;
-                            cinemaSeatName[movieChoice][scheduleChoice][i] = "VACANT";
-                            cancelledSeats++;
-                        }
-                    }
-
-                    if (cancelledSeats > 0) {
-                        int totalCost = cancelledSeats * schedulePrice[scheduleChoice];
-                        double refund = totalCost * 0.70;
-
-                        System.out.println("Reservation cancelled for " + cancelName + ".");
-                        System.out.println("Number of seats cancelled: " + cancelledSeats);
-                        System.out.println("Refund Amount: ₱" + refund);
-                    } else { System.out.println("No reservation found under that name."); }
+                    cancelMovieTicket(movieChoice, scheduleChoice, cinemaSeats, cinemaSeatName);
                     break;
                 case 3: // Check Available Seats
                     movieChoice = chooseMovie();
@@ -106,10 +46,21 @@ public class TicketBookingSimulation {
                     break;
             } // end of switch statement
         } // end of while loop
-
     } // end of main method
 
-
+    public static int readChoice(String instruction, int min, int max) {
+        while (true) {
+            System.out.print(instruction);
+            String choice = kbd.nextLine().trim();
+            try {
+                int number = Integer.parseInt(choice);
+                if (number >= min && number <= max) { return number; }
+                else { System.out.println("[Warning]: Enter only one value between " + min + " and " + max + "."); }
+            } catch (NumberFormatException | InputMismatchException e) {
+                System.out.println("[Warning]: Enter only one value from the given selection.");
+            }
+        }
+    } // end of readChoice method
 
     public static int chooseMovie() {
         System.out.println("Available Movies:");
@@ -123,7 +74,7 @@ public class TicketBookingSimulation {
 
     public static int scheduleMovie(int movieChoice) {
         String[] movieNames = {"Action Blast", "Comedy Hour", "Drama Nights", "Sci-Fi Saga"};
-        System.out.println("Available Showtimes for " +  movieNames[movieChoice]  + ":");
+        System.out.println("Available Showtimes for " + movieNames[movieChoice] + ":");
         System.out.println("[1] 1:00 PM – Regular (₱450)");
         System.out.println("[2] 3:00 PM – Regular (₱450)");
         System.out.println("[3] 5:00 PM – 3D (₱950)");
@@ -132,10 +83,37 @@ public class TicketBookingSimulation {
         return scheduleChoice - 1;
     } // end of scheduleMovie method
 
+    public static void reserveMovieTicket(int movieChoice, int scheduleChoice, int[][][] cinemaSeats, String[][][] cinemaSeatName) {
+        int availableSeats = checkAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, false);
+        if (availableSeats == 0) {
+            System.out.println("[Notice]: This showtime is fully booked.");
+            return;
+        }
+
+        System.out.print("Enter reservation name: ");
+        String reservationName = kbd.nextLine().trim();
+        while (reservationName.isEmpty() || reservationName.equalsIgnoreCase("VACANT")) {
+            if (!reservationName.isEmpty() && !reservationName.equalsIgnoreCase("VACANT"))
+                break;
+            System.out.println("[Warning]: Please enter a valid name.");
+            System.out.print("Enter reservation name: ");
+            reservationName = kbd.nextLine().trim();
+        }
+
+        int numberOfSeats = readChoice("Enter number of seats to reserve (1-" + availableSeats + "): ", 1, availableSeats);
+        int[] bookedSeats = new int[numberOfSeats];
+        enterSeats(cinemaSeats, cinemaSeatName, movieChoice, scheduleChoice, reservationName, numberOfSeats, bookedSeats);
+
+        boolean isPaid = getPrice(movieChoice, scheduleChoice, reservationName, numberOfSeats, bookedSeats);
+        if (!isPaid) {
+            cancelReservations(cinemaSeats, cinemaSeatName, movieChoice, scheduleChoice, bookedSeats);
+        }
+    } // end of reserveMovieTicket method
+
     public static int checkAvailableSeats(String[][][] cinemaSeatName, int movieChoice, int scheduleChoice, boolean display) {
         String[] seats = cinemaSeatName[movieChoice][scheduleChoice];
         int vacant = 0;
-        System.out.println("Available Seats:");
+        if (display) { System.out.println("Available Seats:"); }
         for (int i = 0; i < seats.length; i++) {
             if (display) {
                 if (i == 0) { System.out.print("\tFRONT ROW: | \t"); }
@@ -149,119 +127,97 @@ public class TicketBookingSimulation {
         return vacant;
     } // end of checkAvailableSeats method
 
-    public static void enterSeats(int[][][] cinemaSeats, String[][][] cinemaSeatName, int movieChoice,
-                                  int scheduleChoice, String reservationName, int numberOfSeats, int[] bookedSeats) {
-        Scanner kbd = new Scanner(System.in);
+    public static void enterSeats(int[][][] cinemaSeats, String[][][] cinemaSeatName, int movieChoice, int scheduleChoice, String reservationName, int numberOfSeats, int[] bookedSeats) {
         for (int seatsReserved = 0; seatsReserved < numberOfSeats; seatsReserved++) {
-            if (numberOfSeats == 10) { // skips the for loop if reserving 10 seats
-                for (int seatNumber = 0; seatNumber < cinemaSeats.length ; seatNumber++) {
-                    cinemaSeats[movieChoice][scheduleChoice][seatNumber] = seatNumber;
+            if (numberOfSeats == 10) {
+                for (int seatNumber = 0; seatNumber < cinemaSeats[movieChoice][scheduleChoice].length; seatNumber++) {
+                    cinemaSeats[movieChoice][scheduleChoice][seatNumber] = seatNumber + 1;
                     cinemaSeatName[movieChoice][scheduleChoice][seatNumber] = reservationName;
-                    bookedSeats[seatsReserved] = seatNumber;
+                    bookedSeats[seatNumber] = seatNumber + 1;
                 }
                 break;
             }
             int seatNumber = readChoice("Enter seat number: ", 1, 10);
             while (cinemaSeats[movieChoice][scheduleChoice][seatNumber - 1] != 0) {
                 System.out.println("[Notice]: Seat " + seatNumber + " is currently occupied.");
-                System.out.print("Enter another seat number: ");
-                seatNumber = readChoice("Enter seat number: ", 1, 10);
+                seatNumber = readChoice("Enter another seat number: ", 1, 10);
             }
 
             cinemaSeats[movieChoice][scheduleChoice][seatNumber - 1] = seatNumber;
             cinemaSeatName[movieChoice][scheduleChoice][seatNumber - 1] = reservationName;
             bookedSeats[seatsReserved] = seatNumber;
         }
-    }
+    } // end of enterSeats method
 
     public static boolean getPrice(int movieChoice, int scheduleChoice, String reservationName, int seatsReserved, int[] bookedSeats) {
-        Scanner kbd = new Scanner(System.in);
         int[] schedulePrice = {450, 450, 950, 1500};
         int totalCost = schedulePrice[scheduleChoice] * seatsReserved;
         String[] movieName = {"Action Blast", "Comedy Hour", "Drama Nights", "Sci-Fi Saga"};
         String[] schedule = {"1:00 PM", "3:00 PM", "5:00 PM", "7:00 PM"};
-        System.out.println("Total cost: ₱" + (schedulePrice[scheduleChoice] * seatsReserved));
-        System.out.print("Enter payment amount: ");
-        int cashTendered = Integer.parseInt(kbd.nextLine());
 
-        while (cashTendered < totalCost) { // Code for when the cash is not enough
-            System.out.println("[Notice]: The amount of cash tendered is not enough");
-            System.out.println("[1] Enter new amount");
-            System.out.println("[2] Cancel payment");
-            System.out.print("Select an option: ");
-            int choice = Integer.parseInt(kbd.nextLine());
-            // [Input Validation]
-            while (choice < 1 || choice > 2) {
-                System.out.println("[Warning]: Please choose from the given choices.");
-                System.out.println("[1] Enter new amount");
-                System.out.println("[2] Cancel payment");
-                System.out.print("Select an option: ");
-                choice = Integer.parseInt(kbd.nextLine());
-            }
-            if (choice == 1) {
-                System.out.print("Enter new payment amount: ");
-                cashTendered = Integer.parseInt(kbd.nextLine()); // loop checks the new amount
-            } else {
-                return false; // Option 2: cancel payment
-            }
-        }
+        System.out.println("Total cost: ₱" + totalCost);
+        int cashTendered = readChoice("Enter payment amount: ", 1, Integer.MAX_VALUE);
 
-        System.out.println("Payment Successful! ");
-        System.out.println("Change: ₱" + (cashTendered - (schedulePrice[scheduleChoice] * seatsReserved)));
+        if (!cashReturn(cashTendered, totalCost)) return false; // Payment was canceled}
+
         System.out.println("Booking confirmed for " + reservationName);
         System.out.println("Movie: " + movieName[movieChoice]);
         System.out.println("Schedule: " + schedule[scheduleChoice]);
         System.out.print("Reserved Seats: ");
         for (int i = 0; i < bookedSeats.length; i++) {
             System.out.print("[" + bookedSeats[i] + "]");
-            if (i < bookedSeats.length - 1) {
-                System.out.print(", ");
-            }
+            if (i < bookedSeats.length - 1) { System.out.print(", "); }
         }
         System.out.println();
         return true;
     } // end of getPrice method
 
-    public static boolean cashReturn (int cashTendered, int totalCost) {
-        while (cashTendered < totalCost) { // Code for when the cash is not enough
+    public static boolean cashReturn(int cashTendered, int totalCost) {
+        while (cashTendered < totalCost) {
             System.out.println("[Notice]: The amount of cash tendered is not enough");
             System.out.println("[1] Enter new amount");
             System.out.println("[2] Cancel payment");
-            System.out.print("Select an option: ");
-            int choice = readChoice("Select an option: ", 1, 2);
-            // [Input Validation]
-            while (choice < 1 || choice > 2) {
-                System.out.println("[Warning]: Please choose from the given choices.");
-                System.out.println("[1] Enter new amount");
-                System.out.println("[2] Cancel payment");
-                System.out.print("Select an option: ");
-                choice = readChoice("Select an option: ", 1, 2);
+            int choice = readChoice("Select transaction: ", 1, 2);
+            if (choice == 1) {
+                cashTendered = readChoice("Enter payment amount: ", 1, Integer.MAX_VALUE);
+            } else {
+                return false; // Option 2: Cancel Payment
             }
         }
-        return false;
-    }
+        System.out.println("Payment Successful! ");
+        System.out.println("Change: ₱" + (cashTendered - totalCost));
+        return true;
+    } // end of cashReturn method
 
-    public static void cancelSeats (int movieChoice, int scheduleChoice, int[][][]cinemaSeats, String[][][]cinemaSeatName, int[] bookedSeats) {
+    public static void cancelReservations(int[][][] cinemaSeats, String[][][] cinemaSeatName, int movieChoice, int scheduleChoice, int[] bookedSeats) {
         for (int i = 0; i < bookedSeats.length; i++) {
             int seatIdx = bookedSeats[i] - 1;
             cinemaSeats[movieChoice][scheduleChoice][seatIdx] = 0;
             cinemaSeatName[movieChoice][scheduleChoice][seatIdx] = "VACANT";
-        } System.out.println("[Notice]: Payment cancelled. Reserved seats are now vacant again.");
-    } // end of cancelSeats method
-
-    public static int readChoice(String instruction, int min, int max) {
-        Scanner kbd = new Scanner(System.in);
-        while (true) {
-            System.out.print(instruction);
-            String choice = kbd.nextLine().trim();
-            try {
-                int number = Integer.parseInt(choice);
-                if (number >= min && number <= max) { return number; }
-                else { System.out.println("[Warning]: Enter only one value between " + min + " and " + max + "."); }
-            } catch (NumberFormatException | InputMismatchException e) {
-                System.out.println("[Warning]: Enter only one value from the given selection.");
+        }
+        System.out.println("[Notice]: Payment cancelled. Reserved seats are now vacant again.");
+    } // end of cancelReservations method
+    
+    public static void cancelMovieTicket(int movieChoice, int scheduleChoice, int[][][] cinemaSeats, String[][][] cinemaSeatName) {
+        System.out.print("Enter reservation name to cancel: ");
+        String cancelName = kbd.nextLine().trim();
+        int cancelledSeats = 0;
+        int[] schedulePrice = {450, 450, 950, 1500};
+        for (int i = 0; i < 10; i++) {
+            if (cinemaSeats[movieChoice][scheduleChoice][i] != 0 && cinemaSeatName[movieChoice][scheduleChoice][i].equalsIgnoreCase(cancelName)) {
+                cinemaSeats[movieChoice][scheduleChoice][i] = 0;
+                cinemaSeatName[movieChoice][scheduleChoice][i] = "VACANT";
+                cancelledSeats++;
             }
         }
-    }
-
+        if (cancelledSeats > 0) {
+            int totalCost = cancelledSeats * schedulePrice[scheduleChoice];
+            double refund = totalCost * 0.70;
+            System.out.println("Reservation cancelled for " + cancelName + ".");
+            System.out.println("Number of seats cancelled: " + cancelledSeats);
+            System.out.println("Refund Amount: ₱" + refund);
+        } else {
+            System.out.println("No reservation found under that name.");
+        }
+    } // end of cancelMovieTicket method
 } // end of TicketBookingSimulation class
