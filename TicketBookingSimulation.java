@@ -1,5 +1,4 @@
 import java.awt.*;
-import java.util.Arrays;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
@@ -7,9 +6,9 @@ public class TicketBookingSimulation {
     public static void main(String[] args) {
         Scanner kbd = new Scanner(System.in);
         int[][][] cinemaSeats = new int[4][4][10];
-        for (int movie = 0; movie < 4; movie++) {
-            for (int schedule = 0; schedule < 4; schedule++) {
-                for (int seats = 0; seats < 10; seats++) {
+        for (int movie = 0; movie < cinemaSeats.length; movie++) {
+            for (int schedule = 0; schedule < cinemaSeats[movie].length; schedule++) {
+                for (int seats = 0; seats < cinemaSeats[movie][schedule].length; seats++) {
                     cinemaSeats[movie][schedule][seats] = 0;
                 }
             }
@@ -36,15 +35,12 @@ public class TicketBookingSimulation {
                 case 1:
                     int movieChoice = chooseMovie();
                     int scheduleChoice = scheduleMovie(movieChoice);
-                    System.out.println("Available Seats:");
                     checkAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, true);
 
                     System.out.print("Enter reservation name: ");
                     String reservationName = kbd.nextLine();
-
                     int numberOfSeats = readChoice("Enter number of seats to reserve: ", 1, 10);
-
-                    int availableSeats = checkAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, false); // Calculates available Seats by invoking checkAvailableSeats method with given parameters
+                    int availableSeats = checkAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, false);
                     if (availableSeats == 0) {
                         System.out.println("[Notice]: This showtime is fully booked.");
                         break;
@@ -57,34 +53,8 @@ public class TicketBookingSimulation {
                     }
 
                     int[] bookedSeats = new int[numberOfSeats];
-
-                    for (int seatsReserved = 0; seatsReserved < numberOfSeats; seatsReserved++) {
-                        if (numberOfSeats == 10) { // skips the for loop if reserving 10 seats
-                            for (int seatNumber = 0; seatNumber < 10 ; seatNumber++) {
-                                cinemaSeats[movieChoice][scheduleChoice][seatNumber] = seatNumber;
-                                cinemaSeatName[movieChoice][scheduleChoice][seatNumber] = reservationName;
-                                bookedSeats[seatsReserved] = seatNumber;
-                            }
-                            break;
-                        }
-                        System.out.print("Enter seat number: ");
-                        int seatNumber = Integer.parseInt(kbd.nextLine());
-                        // [Input Validation]
-                        while (seatNumber < 1 || seatNumber > 10 || cinemaSeats[movieChoice][scheduleChoice][seatNumber - 1] != 0) {
-                            System.out.print("[Warning]: Please enter a valid seat number: ");
-                            seatNumber = Integer.parseInt(kbd.nextLine());
-                        }
-                        // [Input Validation]
-                        while (cinemaSeats[movieChoice][scheduleChoice][seatNumber - 1] != 0) {
-                            System.out.println("[Notice]: Seat " + seatNumber + " is currently occupied.");
-                            System.out.print("Enter another seat number: ");
-                            seatNumber = Integer.parseInt(kbd.nextLine());
-                        }
-
-                        cinemaSeats[movieChoice][scheduleChoice][seatNumber - 1] = seatNumber;
-                        cinemaSeatName[movieChoice][scheduleChoice][seatNumber - 1] = reservationName;
-                        bookedSeats[seatsReserved] = seatNumber;
-                    }
+                    enterSeats(cinemaSeats, cinemaSeatName, movieChoice, scheduleChoice,
+                            reservationName, numberOfSeats, bookedSeats);
 
                     boolean isPaid = getPrice(movieChoice, scheduleChoice, reservationName, numberOfSeats, bookedSeats);
                     if (!isPaid) {
@@ -165,7 +135,7 @@ public class TicketBookingSimulation {
     public static int checkAvailableSeats(String[][][] cinemaSeatName, int movieChoice, int scheduleChoice, boolean display) {
         String[] seats = cinemaSeatName[movieChoice][scheduleChoice];
         int vacant = 0;
-
+        System.out.println("Available Seats:");
         for (int i = 0; i < seats.length; i++) {
             if (display) {
                 if (i == 0) { System.out.print("\tFRONT ROW: | \t"); }
@@ -178,6 +148,31 @@ public class TicketBookingSimulation {
         if (display) { System.out.println("\nTotal Vacant Seats: " + vacant + "\n"); }
         return vacant;
     } // end of checkAvailableSeats method
+
+    public static void enterSeats(int[][][] cinemaSeats, String[][][] cinemaSeatName, int movieChoice,
+                                  int scheduleChoice, String reservationName, int numberOfSeats, int[] bookedSeats) {
+        Scanner kbd = new Scanner(System.in);
+        for (int seatsReserved = 0; seatsReserved < numberOfSeats; seatsReserved++) {
+            if (numberOfSeats == 10) { // skips the for loop if reserving 10 seats
+                for (int seatNumber = 0; seatNumber < cinemaSeats.length ; seatNumber++) {
+                    cinemaSeats[movieChoice][scheduleChoice][seatNumber] = seatNumber;
+                    cinemaSeatName[movieChoice][scheduleChoice][seatNumber] = reservationName;
+                    bookedSeats[seatsReserved] = seatNumber;
+                }
+                break;
+            }
+            int seatNumber = readChoice("Enter seat number: ", 1, 10);
+            while (cinemaSeats[movieChoice][scheduleChoice][seatNumber - 1] != 0) {
+                System.out.println("[Notice]: Seat " + seatNumber + " is currently occupied.");
+                System.out.print("Enter another seat number: ");
+                seatNumber = readChoice("Enter seat number: ", 1, 10);
+            }
+
+            cinemaSeats[movieChoice][scheduleChoice][seatNumber - 1] = seatNumber;
+            cinemaSeatName[movieChoice][scheduleChoice][seatNumber - 1] = reservationName;
+            bookedSeats[seatsReserved] = seatNumber;
+        }
+    }
 
     public static boolean getPrice(int movieChoice, int scheduleChoice, String reservationName, int seatsReserved, int[] bookedSeats) {
         Scanner kbd = new Scanner(System.in);
@@ -245,6 +240,14 @@ public class TicketBookingSimulation {
         }
         return false;
     }
+
+    public static void cancelSeats (int movieChoice, int scheduleChoice, int[][][]cinemaSeats, String[][][]cinemaSeatName, int[] bookedSeats) {
+        for (int i = 0; i < bookedSeats.length; i++) {
+            int seatIdx = bookedSeats[i] - 1;
+            cinemaSeats[movieChoice][scheduleChoice][seatIdx] = 0;
+            cinemaSeatName[movieChoice][scheduleChoice][seatIdx] = "VACANT";
+        } System.out.println("[Notice]: Payment cancelled. Reserved seats are now vacant again.");
+    } // end of cancelSeats method
 
     public static int readChoice(String instruction, int min, int max) {
         Scanner kbd = new Scanner(System.in);
