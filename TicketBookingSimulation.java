@@ -95,7 +95,7 @@ public class TicketBookingSimulation {
                     int[] bookedSeats = new int[numberOfSeats];
 
                     for (int seatsReserved = 0; seatsReserved < numberOfSeats; seatsReserved++) {
-                        if (numberOfSeats == 10) { // skips the for loop if reserving 10 seats, DOES NOT WORK
+                        if (numberOfSeats == 10) { // skips the for loop if reserving 10 seats
                             for (int seatNumber = 0; seatNumber < 10 ; seatNumber++) {
                                 cinemaSeats[movieChoice][scheduleChoice][seatNumber] = seatNumber;
                                 cinemaSeatName[movieChoice][scheduleChoice][seatNumber] = reservationName;
@@ -284,12 +284,13 @@ public class TicketBookingSimulation {
 
     public static int readChoice(String instruction, int min, int max) {
         Scanner kbd = new Scanner(System.in);
-        System.out.print(instruction);
-        String choice = kbd.nextLine().trim();
         while (true) {
+            System.out.print(instruction);
+            String choice = kbd.nextLine().trim();
             try {
                 int number = Integer.parseInt(choice);
                 if (number >= min && number <= max) { return number; }
+                else { System.out.println("[Warning]: Enter only one value between " + min + " and " + max + "."); }
             } catch (NumberFormatException | InputMismatchException e) {
                 System.out.println("[Warning]: Enter only one value from the given selection.");
             }
