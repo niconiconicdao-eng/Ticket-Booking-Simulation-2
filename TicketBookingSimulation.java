@@ -95,7 +95,7 @@ public class TicketBookingSimulation {
                     int[] bookedSeats = new int[numberOfSeats];
 
                     for (int seatsReserved = 0; seatsReserved < numberOfSeats; seatsReserved++) {
-                        if (numberOfSeats == 10) { // skips the for loop if reserving 10 seats
+                        if (numberOfSeats == 10) { // skips the for loop if reserving 10 seats, DOES NOT WORK
                             for (int seatNumber = 0; seatNumber < 10 ; seatNumber++) {
                                 cinemaSeats[movieChoice][scheduleChoice][seatNumber] = seatNumber;
                                 cinemaSeatName[movieChoice][scheduleChoice][seatNumber] = reservationName;
