@@ -6,59 +6,23 @@ import java.util.Scanner;
 public class TicketBookingSimulation {
     public static void main(String[] args) {
         Scanner kbd = new Scanner(System.in);
-        int[][][] cinemaSeats = new int[][][]{ // MOVIES ——— (int[x][][])
-                { // 1: Action Blast ——— (int[][x][])
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 1. 1:00 PM – Regular (₱450)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 2. 3:00 PM – Regular (₱450)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 3. 5:00 PM – 3D (₱950)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 4. 7:00 PM – Director’s Cut (₱1500)
-                },
-                { // 2: Comedy Hour
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 1. 1:00 PM – Regular (₱450)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 2. 3:00 PM – Regular (₱450)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 3. 5:00 PM – 3D (₱950)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 4. 7:00 PM – Director’s Cut (₱1500)
-                },
-                { // 3: Drama Nights
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 1. 1:00 PM – Regular (₱450)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 2. 3:00 PM – Regular (₱450)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 3. 5:00 PM – 3D (₱950)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 4. 7:00 PM – Director’s Cut (₱1500)
-                },
-                { // 4: Sci-Fi Saga
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 1. 1:00 PM – Regular (₱450)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 2. 3:00 PM – Regular (₱450)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 3. 5:00 PM – 3D (₱950)
-                        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, // 4. 7:00 PM – Director’s Cut (₱1500)
-                },
-        };
+        int[][][] cinemaSeats = new int[4][4][10];
+        for (int movie = 0; movie < 4; movie++) {
+            for (int schedule = 0; schedule < 4; schedule++) {
+                for (int seats = 0; seats < 10; seats++) {
+                    cinemaSeats[movie][schedule][seats] = 0;
+                }
+            }
+        }
 
-        String[][][] cinemaSeatName = new String[][][]{ // MOVIES ——— (String[x][][])
-                { // 1: Action Blast ——— (String[][x][])
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 1. 1:00 PM – Regular (₱450)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 2. 3:00 PM – Regular (₱450)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 3. 5:00 PM – 3D (₱950)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 4. 7:00 PM – Director’s Cut (₱1500)
-                },
-                { // 2: Comedy Hour
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 1. 1:00 PM – Regular (₱450)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 2. 3:00 PM – Regular (₱450)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 3. 5:00 PM – 3D (₱950)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 4. 7:00 PM – Director’s Cut (₱1500)
-                },
-                { // 3: Drama Nights
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 1. 1:00 PM – Regular (₱450)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 2. 3:00 PM – Regular (₱450)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 3. 5:00 PM – 3D (₱950)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 4. 7:00 PM – Director’s Cut (₱1500)
-                },
-                { // 4: Sci-Fi Saga
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 1. 1:00 PM – Regular (₱450)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 2. 3:00 PM – Regular (₱450)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 3. 5:00 PM – 3D (₱950)
-                        {"VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT", "VACANT"}, // 4. 7:00 PM – Director’s Cut (₱1500)
-                },
-        };
+        String[][][] cinemaSeatName = new String[4][4][10];
+        for (int movie = 0; movie < cinemaSeatName.length; movie++) {
+            for (int schedule = 0; schedule < cinemaSeatName[movie].length; schedule++) {
+                for (int seats = 0; seats < cinemaSeatName[movie][schedule].length; seats++) {
+                    cinemaSeatName[movie][schedule][seats] = "VACANT";
+                }
+            }
+        }
 
         while (true) {
             System.out.println(" --- Ticket Booking System ---");
