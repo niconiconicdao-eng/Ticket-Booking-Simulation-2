@@ -66,7 +66,6 @@ public class TicketBookingSimulation {
             System.out.println("[2] Cancel Movie Ticket");
             System.out.println("[3] Check Available Seats");
             System.out.println("[4] Exit");
-            System.out.print("Select an option: ");
             int choice = readChoice("Select an option: ", 1, 4);
 
             switch (choice) {
@@ -79,8 +78,7 @@ public class TicketBookingSimulation {
                     System.out.print("Enter reservation name: ");
                     String reservationName = kbd.nextLine();
 
-                    System.out.print("Enter number of seats to reserve: ");
-                    int numberOfSeats = readChoice("Select an option: ", 1, 10);
+                    int numberOfSeats = readChoice("Enter number of seats to reserve: ", 1, 10);
 
                     int availableSeats = checkAvailableSeats(cinemaSeatName, movieChoice, scheduleChoice, false); // Calculates available Seats by invoking checkAvailableSeats method with given parameters
                     if (availableSeats == 0) {
@@ -97,8 +95,8 @@ public class TicketBookingSimulation {
                     int[] bookedSeats = new int[numberOfSeats];
 
                     for (int seatsReserved = 0; seatsReserved < numberOfSeats; seatsReserved++) {
-                        if (numberOfSeats == 10) {
-                            for (int seatNumber = 0; seatNumber <= 10 ; seatNumber++) {
+                        if (numberOfSeats == 10) { // skips the for loop if reserving 10 seats
+                            for (int seatNumber = 0; seatNumber < 10 ; seatNumber++) {
                                 cinemaSeats[movieChoice][scheduleChoice][seatNumber] = seatNumber;
                                 cinemaSeatName[movieChoice][scheduleChoice][seatNumber] = reservationName;
                                 bookedSeats[seatsReserved] = seatNumber;
@@ -180,21 +178,25 @@ public class TicketBookingSimulation {
 
 
     public static int chooseMovie() {
-        Scanner rsrv = new Scanner(System.in);
         System.out.println("Available Movies:");
         System.out.println("[1] Action Blast");
         System.out.println("[2] Comedy Hour");
         System.out.println("[3] Drama Nights");
         System.out.println("[4] Sci-Fi Saga");
-        System.out.print("Select a movie: ");
-        int movieChoice = Integer.parseInt(rsrv.nextLine());
-        while (movieChoice < 1 || movieChoice > 4) { // Input Validation
-            System.out.println("[Warning]: Please choose from the given choices.");
-            System.out.print("Select a movie: ");
-            movieChoice = Integer.parseInt(rsrv.nextLine());
-        } // Input Validation
+        int movieChoice = readChoice("Select a movie: ", 1, 4);
         return movieChoice - 1;
     } // end of chooseMovie method
+
+    public static int scheduleMovie(int movieChoice) {
+        String[] movieNames = {"Action Blast", "Comedy Hour", "Drama Nights", "Sci-Fi Saga"};
+        System.out.println("Available Showtimes for " +  movieNames[movieChoice]  + ":");
+        System.out.println("[1] 1:00 PM – Regular (₱450)");
+        System.out.println("[2] 3:00 PM – Regular (₱450)");
+        System.out.println("[3] 5:00 PM – 3D (₱950)");
+        System.out.println("[4] 7:00 PM – Director’s Cut (₱1500)");
+        int scheduleChoice = readChoice("Select showtime: ", 1, 4);
+        return scheduleChoice - 1;
+    } // end of scheduleMovie method
 
     public static int checkAvailableSeats(String[][][] cinemaSeatName, int movieChoice, int scheduleChoice, boolean display) {
         String[] seats = cinemaSeatName[movieChoice][scheduleChoice];
@@ -212,26 +214,6 @@ public class TicketBookingSimulation {
         if (display) { System.out.println("\nTotal Vacant Seats: " + vacant + "\n"); }
         return vacant;
     } // end of checkAvailableSeats method
-
-    public static int scheduleMovie(int movieChoice) {
-        Scanner rsrv = new Scanner(System.in);
-        String[] movieNames = {"Action Blast", "Comedy Hour", "Drama Nights", "Sci-Fi Saga"};
-        System.out.println("Available Showtimes for " +  movieNames[movieChoice]  + ":");
-        System.out.println("[1] 1:00 PM – Regular (₱450)");
-        System.out.println("[2] 3:00 PM – Regular (₱450)");
-        System.out.println("[3] 5:00 PM – 3D (₱950)");
-        System.out.println("[4] 7:00 PM – Director’s Cut (₱1500)");
-        System.out.print("Select showtime: ");
-        int scheduleChoice = Integer.parseInt(rsrv.nextLine());
-
-        while (scheduleChoice < 1 || scheduleChoice > 4) { // Input Validation
-            System.out.println("[Warning]: Please choose from the given choices.");
-            System.out.print("Select a showtime: ");
-            scheduleChoice = Integer.parseInt(rsrv.nextLine());
-        } // Input Validation
-
-        return scheduleChoice - 1;
-    } // end of scheduleMovie method
 
     public static boolean getPrice(int movieChoice, int scheduleChoice, String reservationName, int seatsReserved, int[] bookedSeats) {
         Scanner kbd = new Scanner(System.in);
